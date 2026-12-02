@@ -4,7 +4,7 @@ import { test, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -41,6 +41,7 @@ const mp = createServer(async (req, res) => {
 // ---------------------------------------------------------------- PHP com cada credencial
 const servidores = {};
 let cache;
+let loja;
 
 async function portaLivre() {
   const s = createServer();
@@ -50,12 +51,12 @@ async function portaLivre() {
   return port;
 }
 
-async function subirPhp(token) {
+async function subirPhp(token, raiz = RAIZ) {
   const porta = await portaLivre();
   const env = { ...process.env, MP_API_URL: `http://127.0.0.1:${mp.address().port}`, SITE_URL: 'https://loja.exemplo/beth', ORIGENS: ORIGEM, MP_CACHE_DIR: cache };
   delete env.MP_ACCESS_TOKEN;
   if (token) env.MP_ACCESS_TOKEN = token;
-  const processo = spawn('php', ['-S', `127.0.0.1:${porta}`, '-t', RAIZ], { env, stdio: 'ignore' });
+  const processo = spawn('php', ['-S', `127.0.0.1:${porta}`, '-t', raiz], { env, stdio: 'ignore' });
   const url = `http://127.0.0.1:${porta}/api/pagamento.php`;
   for (let i = 0; i < 100; i++) {
     try { await fetch(url); return { url, processo }; } catch { await new Promise((ok) => setTimeout(ok, 50)); }
@@ -70,12 +71,23 @@ before(async () => {
   servidores.teste = await subirPhp('TEST-123');
   servidores.real = await subirPhp('APP_USR-123');
   servidores.sem = await subirPhp('');
+  // cópia da loja com produtos em promoção, para testar a promoção mesmo quando a loja não tem nenhuma
+  loja = mkdtempSync(join(tmpdir(), 'beth-loja-'));
+  mkdirSync(join(loja, 'api'));
+  mkdirSync(join(loja, 'dados'));
+  copyFileSync(join(RAIZ, 'api', 'pagamento.php'), join(loja, 'api', 'pagamento.php'));
+  const dados = JSON.parse(readFileSync(join(RAIZ, 'dados', 'produtos.json'), 'utf8'));
+  const promocoes = { 'BM-05': 59.99, 'BM-18': 359.1 };
+  for (const p of dados.produtos) if (promocoes[p.ref]) p.promocao = promocoes[p.ref];
+  writeFileSync(join(loja, 'dados', 'produtos.json'), JSON.stringify(dados));
+  servidores.promo = await subirPhp('TEST-123', loja);
 });
 
 after(() => {
   for (const s of Object.values(servidores)) s.processo.kill();
   mp.close();
   if (cache) rmSync(cache, { recursive: true, force: true });
+  if (loja) rmSync(loja, { recursive: true, force: true });
 });
 
 beforeEach(() => {
@@ -110,8 +122,8 @@ test('o preço vem do catálogo, não do navegador', opcoes, async () => {
 });
 
 test('em promoção, cobra o preço promocional', opcoes, async () => {
-  // trio kimono verde: de 89,00 por 59,99; mochila (bolsas com 10%): de 399,00 por 359,10, com cor
-  const r = await pedir({ ...simples, itens: [{ ref: 'BM-05', tamanho: '', qtd: 1 }, { ref: 'BM-18', tamanho: 'Caramelo', qtd: 1 }] });
+  // na cópia da loja: trio kimono verde de 89,00 por 59,99; mochila de 399,00 por 359,10, com cor
+  const r = await pedir({ ...simples, itens: [{ ref: 'BM-05', tamanho: '', qtd: 1 }, { ref: 'BM-18', tamanho: 'Caramelo', qtd: 1 }] }, { servidor: 'promo' });
   assert.equal(r.status, 200);
   assert.deepEqual(enviado.corpo.items.map((i) => [i.title, i.unit_price]),
     [['Trio kimono, top e short verde', 59.99], ['Mochila de couro - cor Caramelo', 359.1]]);
