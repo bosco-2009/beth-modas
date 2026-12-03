@@ -32,11 +32,6 @@ HOJE = datetime.date.today().isoformat()
 # data do texto das políticas (troca e privacidade): mude só quando o texto delas mudar
 POLITICAS_ATUALIZADAS = datetime.date(2026, 12, 2)
 
-# ordem das categorias nos filtros e na vitrine
-CATEGORIAS = [
-    ('vestidos', 'Vestidos'), ('blusas', 'Blusas'), ('tops', 'Tops'), ('calcas', 'Calças'),
-    ('combos', 'Combos'), ('bolsas', 'Bolsas'), ('acessorios', 'Acessórios'), ('beleza', 'Beleza'), ('cuidados', 'Cuidados'),
-]
 
 
 def ler(*caminho):
@@ -73,6 +68,13 @@ def esc(texto):
     return html.escape(texto, quote=True)
 
 
+def json_na_pagina(dados):
+    """JSON para dentro de <script>: "<", ">" e "&" viram \\u003c etc., então nenhum texto do catálogo
+    (escrito pela cliente no painel) consegue fechar o <script> e virar HTML."""
+    return (json.dumps(dados, ensure_ascii=False)
+            .replace('<', '\\u003c').replace('>', '\\u003e').replace('&', '\\u0026'))
+
+
 def sem_acento(texto):
     return ''.join(c for c in unicodedata.normalize('NFD', texto.lower()) if unicodedata.category(c) != 'Mn')
 
@@ -93,7 +95,10 @@ def miniatura(foto):
 
 
 # ---------------------------------------------------------------- dados
-catalogo = json.loads(ler('dados', 'produtos.json'))['produtos']
+dados_loja = json.loads(ler('dados', 'produtos.json'))
+catalogo = dados_loja['produtos']
+# ordem das categorias nos filtros e na vitrine (o painel da cliente lê a mesma lista)
+CATEGORIAS = [(c['cat'], c['nome']) for c in dados_loja['categorias']]
 ordem = [c for c, _ in CATEGORIAS]
 for p in catalogo:
     assert p['cat'] in ordem, f'categoria desconhecida: {p["cat"]}'
@@ -329,8 +334,8 @@ pagina('produtos.html', 'Produtos',
     </div>
   </div>
 </section>
-''', extra=janela + '\n<script type="application/json" id="dados-pecas">' + json.dumps(dados, ensure_ascii=False) + '</script>\n',
-       cabeca_extra='<script type="application/ld+json">' + json.dumps(lista_google, ensure_ascii=False) + '</script>\n')
+''', extra=janela + '\n<script type="application/json" id="dados-pecas">' + json_na_pagina(dados) + '</script>\n',
+       cabeca_extra='<script type="application/ld+json">' + json_na_pagina(lista_google) + '</script>\n')
 
 # ---------------------------------------------------------------- carrinho.html
 pagina('carrinho.html', 'Carrinho', 'Seu carrinho na Beth Modas.', 'carrinho.html', '''<section class="carrinho secao secao--branca secao--pagina" aria-labelledby="carrinho-titulo">

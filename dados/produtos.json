@@ -1,4 +1,46 @@
 {
+  "categorias": [
+    {
+      "cat": "vestidos",
+      "nome": "Vestidos"
+    },
+    {
+      "cat": "blusas",
+      "nome": "Blusas"
+    },
+    {
+      "cat": "tops",
+      "nome": "Tops"
+    },
+    {
+      "cat": "calcas",
+      "nome": "Calças"
+    },
+    {
+      "cat": "combos",
+      "nome": "Combos"
+    },
+    {
+      "cat": "praia",
+      "nome": "Moda praia"
+    },
+    {
+      "cat": "bolsas",
+      "nome": "Bolsas"
+    },
+    {
+      "cat": "acessorios",
+      "nome": "Acessórios"
+    },
+    {
+      "cat": "beleza",
+      "nome": "Beleza"
+    },
+    {
+      "cat": "cuidados",
+      "nome": "Cuidados"
+    }
+  ],
   "produtos": [
     {
       "ref": "BM-01",
