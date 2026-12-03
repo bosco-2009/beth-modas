@@ -77,7 +77,7 @@ before(async () => {
   mkdirSync(join(loja, 'dados'));
   copyFileSync(join(RAIZ, 'api', 'pagamento.php'), join(loja, 'api', 'pagamento.php'));
   const dados = JSON.parse(readFileSync(join(RAIZ, 'dados', 'produtos.json'), 'utf8'));
-  const promocoes = { 'BM-05': 59.99, 'BM-18': 359.1 };
+  const promocoes = { 'BM-04': 59.99, 'BM-18': 359.1 };
   for (const p of dados.produtos) if (promocoes[p.ref]) p.promocao = promocoes[p.ref];
   writeFileSync(join(loja, 'dados', 'produtos.json'), JSON.stringify(dados));
   servidores.promo = await subirPhp('TEST-123', loja);
@@ -96,7 +96,7 @@ beforeEach(() => {
 });
 
 const cliente = { nome: 'Maria da Silva', whatsapp: '(21) 99999-1234', email: 'maria@exemplo.com' };
-const simples = { itens: [{ ref: 'BM-12', tamanho: '', qtd: 1 }], cliente, entrega: { tipo: 'retirada' }, metodo: 'pix' };
+const simples = { itens: [{ ref: 'BM-12', cor: 'Verde-água', qtd: 1 }], cliente, entrega: { tipo: 'retirada' }, metodo: 'pix' };
 
 function pedir(corpo, { servidor = 'teste', origem = ORIGEM } = {}) {
   const headers = { 'Content-Type': 'application/json' };
@@ -108,25 +108,31 @@ const opcoes = { skip: SEM_PHP && 'PHP não instalado' };
 
 test('o preço vem do catálogo, não do navegador', opcoes, async () => {
   const r = await pedir({
-    itens: [{ ref: 'BM-08', tamanho: 'G', qtd: 2, preco: 0.01 }, { ref: 'BM-12', tamanho: '', qtd: 1 }],
+    itens: [{ ref: 'BM-08', cor: 'Bege', tamanho: 'G', qtd: 2, preco: 0.01 }, { ref: 'BM-12', cor: 'Azul', tamanho: '', qtd: 1 }],
     cliente, entrega: { tipo: 'retirada' }, metodo: 'pix',
   });
   assert.equal(r.status, 200);
   const itens = enviado.corpo.items;
   assert.deepEqual(itens.map((i) => [i.id, i.quantity, i.unit_price, i.currency_id]),
     [['BM-08', 2, 37, 'BRL'], ['BM-12', 1, 135, 'BRL']]);
-  assert.match(itens[0].title, /tamanho G/);
+  assert.deepEqual(itens.map((i) => i.title), ['Blusa forrada - cor Bege - tamanho G', 'Vestido midi com cinto - cor Azul']);
+  // a foto de cada item é a da cor escolhida
+  assert.deepEqual(itens.map((i) => i.picture_url), [
+    'https://loja.exemplo/beth/assets/img/produtos/blusa-forrada-bege.jpg',
+    'https://loja.exemplo/beth/assets/img/produtos/vestido-midi-cinto-azul.jpg',
+  ]);
+  assert.match(enviado.corpo.metadata.itens, /2x Blusa forrada \(cor Bege, tamanho G\)/);
   assert.equal(enviado.corpo.metadata.total, 'R$ 209,00');
   assert.equal(enviado.cabecalhos.authorization, 'Bearer TEST-123');
   assert.match(enviado.cabecalhos['x-idempotency-key'], /^[0-9a-f-]{36}$/);
 });
 
 test('em promoção, cobra o preço promocional', opcoes, async () => {
-  // na cópia da loja: trio kimono verde de 89,00 por 59,99; mochila de 399,00 por 359,10, com cor
-  const r = await pedir({ ...simples, itens: [{ ref: 'BM-05', tamanho: '', qtd: 1 }, { ref: 'BM-18', tamanho: 'Caramelo', qtd: 1 }] }, { servidor: 'promo' });
+  // na cópia da loja: trio kimono de 89,00 por 59,99; mochila de 399,00 por 359,10
+  const r = await pedir({ ...simples, itens: [{ ref: 'BM-04', cor: 'Verde', qtd: 1 }, { ref: 'BM-18', cor: 'Caramelo', qtd: 1 }] }, { servidor: 'promo' });
   assert.equal(r.status, 200);
   assert.deepEqual(enviado.corpo.items.map((i) => [i.title, i.unit_price]),
-    [['Trio kimono, top e short verde', 59.99], ['Mochila de couro - cor Caramelo', 359.1]]);
+    [['Trio kimono, top e short - cor Verde', 59.99], ['Mochila de couro - cor Caramelo', 359.1]]);
   assert.equal(enviado.corpo.metadata.total, 'R$ 419,09');
 });
 
@@ -178,15 +184,21 @@ test('recusa pedidos inválidos', opcoes, async () => {
     [{ ...base, itens: [{ ref: 'toString', qtd: 1 }] }, /não está mais disponível/],
     [{ ...base, itens: [{ ref: '__proto__', qtd: 1 }] }, /não está mais disponível/],
     [{ ...base, itens: [null] }, /não está mais disponível/],
-    [{ ...base, itens: [{ ref: 'BM-09', tamanho: '', qtd: 1 }] }, /tamanho/],
-    [{ ...base, itens: [{ ref: 'BM-18', tamanho: 'Rosa', qtd: 1 }] }, /cor válida/],
-    [{ ...base, itens: [{ ref: 'BM-12', tamanho: '', qtd: 21 }] }, /Quantidade/],
-    [{ ...base, itens: [{ ref: 'BM-12', tamanho: '', qtd: 1.5 }] }, /Quantidade/],
-    [{ ...base, itens: [{ ref: 'BM-12', tamanho: '', qtd: 1 }], metodo: 'cheque' }, /forma de pagamento/],
-    [{ ...base, itens: [{ ref: 'BM-12', tamanho: '', qtd: 1 }], metodo: 'toString' }, /forma de pagamento/],
-    [{ ...base, itens: [{ ref: 'BM-12', tamanho: '', qtd: 1 }], entrega: { tipo: 'entrega', cep: '1' } }, /endereço/],
-    [{ ...base, itens: [{ ref: 'BM-12', tamanho: '', qtd: 1 }], cliente: { ...cliente, whatsapp: '2199' } }, /WhatsApp/],
-    [{ ...base, itens: [{ ref: 'BM-12', tamanho: '', qtd: 1 }], cliente: { ...cliente, email: 'maria@exemplo' } }, /e-mail/],
+    [{ ...base, itens: [{ ref: 'BM-08', cor: 'Azul', tamanho: '', qtd: 1 }] }, /tamanho válido/],
+    [{ ...base, itens: [{ ref: 'BM-08', cor: '', tamanho: 'M', qtd: 1 }] }, /cor válida/],
+    [{ ...base, itens: [{ ref: 'BM-08', cor: 'Azul', tamanho: 'GG', qtd: 1 }] }, /tamanho válido/],
+    [{ ...base, itens: [{ ref: 'BM-18', cor: 'Rosa', qtd: 1 }] }, /cor válida/],
+    // carrinho guardado antes da mudança: a cor da mochila ia no campo do tamanho
+    [{ ...base, itens: [{ ref: 'BM-18', tamanho: 'Caramelo', qtd: 1 }] }, /cor válida/],
+    [{ ...base, itens: [{ ref: 'BM-07', cor: 'Azul', qtd: 1 }] }, /cor válida/],
+    [{ ...base, itens: [{ ref: 'BM-05', qtd: 1 }] }, /não está mais disponível/],
+    [{ ...base, itens: [{ ref: 'BM-07', qtd: 21 }] }, /Quantidade/],
+    [{ ...base, itens: [{ ref: 'BM-07', qtd: 1.5 }] }, /Quantidade/],
+    [{ ...base, itens: [{ ref: 'BM-07', qtd: 1 }], metodo: 'cheque' }, /forma de pagamento/],
+    [{ ...base, itens: [{ ref: 'BM-07', qtd: 1 }], metodo: 'toString' }, /forma de pagamento/],
+    [{ ...base, itens: [{ ref: 'BM-07', qtd: 1 }], entrega: { tipo: 'entrega', cep: '1' } }, /endereço/],
+    [{ ...base, itens: [{ ref: 'BM-07', qtd: 1 }], cliente: { ...cliente, whatsapp: '2199' } }, /WhatsApp/],
+    [{ ...base, itens: [{ ref: 'BM-07', qtd: 1 }], cliente: { ...cliente, email: 'maria@exemplo' } }, /e-mail/],
     ['isto não é json', /inválido/],
   ];
   for (const [corpo, mensagem] of casos) {

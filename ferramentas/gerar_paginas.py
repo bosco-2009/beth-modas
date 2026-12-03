@@ -29,6 +29,8 @@ MODELOS = os.path.join(RAIZ, 'ferramentas', 'modelos')
 WHATS = '5521965959409'
 SITE = 'https://bethmodas.com/'
 HOJE = datetime.date.today().isoformat()
+# data do texto das políticas (troca e privacidade): mude só quando o texto delas mudar
+POLITICAS_ATUALIZADAS = datetime.date(2026, 12, 2)
 
 # ordem das categorias nos filtros e na vitrine
 CATEGORIAS = [
@@ -42,12 +44,18 @@ def ler(*caminho):
         return f.read()
 
 
+MUDARAM = set()  # arquivos cujo conteúdo mudou nesta geração (o sitemap usa para a data de cada página)
+
+
 def gravar(conteudo, *caminho):
     destino = os.path.join(RAIZ, *caminho)
     os.makedirs(os.path.dirname(destino), exist_ok=True)
-    with open(destino, 'w', encoding='utf-8') as f:
-        f.write(conteudo)
-    print(os.path.relpath(destino, RAIZ), len(conteudo), 'bytes')
+    antes = open(destino, encoding='utf-8').read() if os.path.exists(destino) else None
+    if antes != conteudo:
+        with open(destino, 'w', encoding='utf-8') as f:
+            f.write(conteudo)
+        MUDARAM.add(os.path.relpath(destino, RAIZ))
+    print(os.path.relpath(destino, RAIZ), len(conteudo), 'bytes', '(mudou)' if antes != conteudo else '')
 
 
 def pega(padrao, texto):
@@ -70,11 +78,15 @@ def sem_acento(texto):
 
 
 def miniatura(foto):
-    """Cria (se faltar) a versão leve da foto para a vitrine: 600x800 em WebP (recorta, nunca estica)."""
+    """Cria (se faltar) a versão leve da foto para a vitrine: 600x800 em WebP (recorta, nunca estica).
+
+    Só cria quando falta: a publicação automática não refaz as que já existem. Para trocar a foto de um
+    produto, use um arquivo com outro nome (ou apague a miniatura antiga)."""
     nome = os.path.splitext(foto)[0] + '.webp'
     destino = os.path.join(RAIZ, 'assets', 'img', 'produtos', 'mini', nome)
     origem = os.path.join(RAIZ, 'assets', 'img', 'produtos', foto)
-    if not os.path.exists(destino) or os.path.getmtime(destino) < os.path.getmtime(origem):
+    assert os.path.exists(origem), f'foto não encontrada: assets/img/produtos/{foto}'
+    if not os.path.exists(destino):
         os.makedirs(os.path.dirname(destino), exist_ok=True)
         ImageOps.fit(Image.open(origem).convert('RGB'), (600, 800), Image.LANCZOS).save(destino, quality=80, method=6)
     return 'assets/img/produtos/mini/' + nome
@@ -85,6 +97,20 @@ catalogo = json.loads(ler('dados', 'produtos.json'))['produtos']
 ordem = [c for c, _ in CATEGORIAS]
 for p in catalogo:
     assert p['cat'] in ordem, f'categoria desconhecida: {p["cat"]}'
+    # fotos: a primeira aparece na vitrine; cada cor pode apontar para a foto dela (posição na lista)
+    p['fotos'] = p.get('fotos') or [p['foto']]
+    p['foto'] = p['fotos'][0]
+    p['cores'] = p.get('cores', [])
+    p['tamanhos'] = p.get('tamanhos', [])
+    p['antigas'] = p.get('antigas', {})
+    for cor in p['cores']:
+        assert cor['nome'].strip(), f'cor sem nome: {p["ref"]}'
+        assert 'foto' not in cor or 0 <= cor['foto'] < len(p['fotos']), f'a foto da cor {cor["nome"]} não existe: {p["ref"]}'
+    assert len({c['nome'] for c in p['cores']}) == len(p['cores']), f'cor repetida: {p["ref"]}'
+    assert len(set(p['tamanhos'])) == len(p['tamanhos']), f'tamanho repetido: {p["ref"]}'
+    assert set(p['antigas'].values()) <= {c['nome'] for c in p['cores']}, f'ref antiga com cor que não existe: {p["ref"]}'
+refs = [p['ref'] for p in catalogo] + [r for p in catalogo for r in p['antigas']]
+assert len(set(refs)) == len(refs), 'ref repetida no catálogo'
 produtos = sorted(catalogo, key=lambda p: ordem.index(p['cat']))
 for p in produtos:
     # promoção: "promocao" é o preço que a cliente paga; "preco" vira o "de"
@@ -94,8 +120,10 @@ for p in produtos:
     p['preco_txt'] = reais(p['valor'])
     p['de_txt'] = reais(p['preco']) if promo is not None else ''
     p['desconto'] = round((1 - p['valor'] / p['preco']) * 100) if promo is not None else 0
-    p['mini'] = miniatura(p['foto'])
-    p['busca'] = sem_acento(p['nome'] + ' ' + p['categoria'] + (' promocao oferta desconto' if promo is not None else ''))
+    p['minis'] = [miniatura(f) for f in p['fotos']]
+    p['mini'] = p['minis'][0]
+    p['busca'] = sem_acento(' '.join([p['nome'], p['categoria']] + [c['nome'] for c in p['cores']])
+                            + (' promocao oferta desconto' if promo is not None else ''))
     msg = f'Olá, Beth Modas! Vi no site o produto *{p["nome"]}* ({p["preco_txt"]}, ref. {p["ref"]}) e queria saber mais.'
     p['whatsapp'] = f'https://wa.me/{WHATS}?text=' + quote(msg, safe='')
 
@@ -217,14 +245,14 @@ def cartao(p, i, na_vitrine=True):
         <div class="peca__info">
           <div class="peca__textos">
             <h3 class="peca__nome">{nome}</h3>
-            <p class="peca__categoria">{esc(p['categoria'])}</p>
+            <p class="peca__categoria">{esc(p['categoria'])}{f' · {len(p["cores"])} cores' if len(p['cores']) > 1 else ''}</p>
             <p class="peca__preco">{preco}</p>
           </div>
           <a class="peca__whats" href="{p['whatsapp']}" target="_blank" rel="noopener">
             {svg_whats}<span class="sr">Pedir {nome} pelo WhatsApp</span>
           </a>
         </div>
-        <button type="button" class="peca__carrinho" data-carrinho-add data-ref="{p['ref']}"{' data-tem-tamanho' if p['tamanhos'] else ''}>
+        <button type="button" class="peca__carrinho" data-carrinho-add data-ref="{p['ref']}"{' data-tem-escolha' if p['tamanhos'] or p['cores'] else ''}>
           {svg_carrinho}Adicionar ao carrinho<span class="sr">: {nome}</span>
         </button>
       </li>'''
@@ -233,9 +261,11 @@ def cartao(p, i, na_vitrine=True):
 cartoes = ''.join(cartao(p, i) for i, p in enumerate(produtos))
 
 dados = [dict(ref=p['ref'], nome=p['nome'], categoria=p['categoria'], descricao=p['descricao'], preco=p['preco_txt'],
-              valor=p['valor'], de=p['de_txt'], valor_de=p['preco'] if p['de_txt'] else None, desconto=p['desconto'], tamanhos=p['tamanhos'], opcao=p.get('opcao', 'tamanho'),
+              valor=p['valor'], de=p['de_txt'], valor_de=p['preco'] if p['de_txt'] else None, desconto=p['desconto'],
+              cores=p['cores'], tamanhos=p['tamanhos'],
+              fotos=[dict(foto='assets/img/produtos/' + f, mini=m) for f, m in zip(p['fotos'], p['minis'])],
               foto='assets/img/produtos/' + p['foto'], mini=p['mini'], w=900, h=1200,
-              whatsapp=p['whatsapp']) for p in produtos]
+              whatsapp=p['whatsapp'], **({'antigas': p['antigas']} if p['antigas'] else {})) for p in produtos]
 
 # dados de produto para o Google (preço em reais em cada item)
 lista_google = {
@@ -244,7 +274,7 @@ lista_google = {
         '@type': 'ListItem', 'position': i + 1,
         'item': {
             '@type': 'Product', 'name': p['nome'], 'sku': p['ref'], 'category': p['categoria'],
-            'description': p['descricao'], 'image': SITE + 'assets/img/produtos/' + p['foto'],
+            'description': p['descricao'], 'image': [SITE + 'assets/img/produtos/' + f for f in p['fotos']],
             'url': SITE + 'produtos.html#' + p['ref'],
             'offers': {'@type': 'Offer', 'price': f"{p['valor']:.2f}", 'priceCurrency': 'BRL',
                        'url': SITE + 'produtos.html#' + p['ref']},
@@ -454,7 +484,7 @@ def documento(arquivo, titulo, descricao, intro, blocos):
   <div class="container documento__texto">
     <h1 class="secao__titulo" id="doc-titulo">{titulo}</h1>
     <p class="documento__intro">{intro}</p>{corpo}
-    <p class="documento__data">Atualizado em {datetime.date.today().strftime('%d/%m/%Y')}.</p>
+    <p class="documento__data">Atualizado em {POLITICAS_ATUALIZADAS.strftime('%d/%m/%Y')}.</p>
   </div>
 </section>
 ''')
@@ -598,8 +628,10 @@ ErrorDocument 404 /404.html
 </IfModule>
 ''', '.htaccess')
 
+# a data de cada página só muda quando o conteúdo dela muda (gerar de novo sem mudanças não mexe no sitemap)
+datas = dict(re.findall(r'<loc>([^<]+)</loc><lastmod>([^<]+)</lastmod>', ler('sitemap.xml'))) if os.path.exists(os.path.join(RAIZ, 'sitemap.xml')) else {}
 gravar('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-       + ''.join(f'  <url><loc>{SITE}{u}</loc><lastmod>{HOJE}</lastmod></url>\n'
+       + ''.join(f'  <url><loc>{SITE}{u}</loc><lastmod>{HOJE if (u or "index.html") in MUDARAM or SITE + u not in datas else datas[SITE + u]}</lastmod></url>\n'
                  for u in ('', 'produtos.html', 'trocas.html', 'privacidade.html'))
        + '</urlset>\n', 'sitemap.xml')
 
