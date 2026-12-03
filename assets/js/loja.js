@@ -56,7 +56,12 @@
     return lista.filter(function (i) {
       return i && typeof i.ref === 'string' && typeof i.qtd === 'number' && i.qtd >= 1;
     }).map(function (i) {
-      return { ref: i.ref, tamanho: typeof i.tamanho === 'string' ? i.tamanho : '', qtd: Math.min(MAX_QTD, Math.floor(i.qtd)) };
+      return {
+        ref: i.ref,
+        cor: typeof i.cor === 'string' ? i.cor : '',
+        tamanho: typeof i.tamanho === 'string' ? i.tamanho : '',
+        qtd: Math.min(MAX_QTD, Math.floor(i.qtd))
+      };
     });
   }
 
@@ -66,20 +71,31 @@
     document.dispatchEvent(new CustomEvent('beth:carrinho'));
   }
 
-  function chaveDe(i) { return i.ref + '|' + i.tamanho; }
+  function chaveDe(i) { return i.ref + '|' + i.cor + '|' + i.tamanho; }
 
-  // A escolha de cada produto é de tamanho (blusas) ou de cor (mochila); fica guardada no mesmo campo.
-  function pedirEscolha(p) {
-    return 'Escolha ' + (p && p.opcao === 'cor' ? 'a cor' : 'o tamanho') + ' para colocar no carrinho.';
+  // Cada produto pode pedir a cor, o tamanho ou os dois.
+  function pedirEscolha(faltaCor, faltaTamanho) {
+    var o = faltaCor && faltaTamanho ? 'a cor e o tamanho' : faltaCor ? 'a cor' : 'o tamanho';
+    return 'Escolha ' + o + ' para colocar no carrinho.';
   }
-  function nomeDaEscolha(opcao) { return opcao === 'cor' ? 'Cor' : 'Tamanho'; }
+  // "Azul, M" no resumo; "cor Azul, tamanho M" na mensagem do WhatsApp
+  function escolhas(i, comNomes) {
+    var partes = [];
+    if (i.cor) partes.push((comNomes ? 'cor ' : '') + i.cor);
+    if (i.tamanho) partes.push((comNomes ? 'tamanho ' : '') + i.tamanho);
+    return partes.join(', ');
+  }
+  function nomeComEscolhas(i) {
+    var e = escolhas(i);
+    return i.nome + (e ? ' (' + e + ')' : '');
+  }
 
-  function adicionar(ref, tamanho) {
+  function adicionar(ref, cor, tamanho) {
     var lista = ler();
     var achado = null;
-    lista.forEach(function (i) { if (i.ref === ref && i.tamanho === tamanho) achado = i; });
+    lista.forEach(function (i) { if (i.ref === ref && i.cor === cor && i.tamanho === tamanho) achado = i; });
     if (achado) achado.qtd = Math.min(MAX_QTD, achado.qtd + 1);
-    else lista.push({ ref: ref, tamanho: tamanho, qtd: 1 });
+    else lista.push({ ref: ref, cor: cor, tamanho: tamanho, qtd: 1 });
     gravar(lista);
   }
 
@@ -123,7 +139,13 @@
       var mapa = {};
       try {
         JSON.parse(embutido.textContent).forEach(function (p) {
-          mapa[p.ref] = { nome: p.nome, preco: p.valor, de: p.valor_de || 0, tamanhos: p.tamanhos || [], opcao: p.opcao || 'tamanho', foto: p.mini || p.foto };
+          var fotos = p.fotos || [];
+          var fotoDaCor = {};
+          (p.cores || []).forEach(function (c) { if (fotos[c.foto]) fotoDaCor[c.nome] = fotos[c.foto].mini; });
+          mapa[p.ref] = {
+            nome: p.nome, preco: p.valor, de: p.valor_de || 0, tamanhos: p.tamanhos || [],
+            cores: (p.cores || []).map(function (c) { return c.nome; }), fotoDaCor: fotoDaCor, foto: p.mini || p.foto
+          };
         });
       } catch (e) { /* segue com o mapa vazio */ }
       catalogoPromessa = Promise.resolve(mapa);
@@ -137,7 +159,14 @@
           // no carrinho basta a miniatura leve da foto
           // em promoção, "promocao" é o preço que a cliente paga e "preco" é o de antes
           var promo = typeof p.promocao === 'number' && p.promocao > 0 && p.promocao < p.preco;
-          mapa[p.ref] = { nome: p.nome, preco: promo ? p.promocao : p.preco, de: promo ? p.preco : 0, tamanhos: p.tamanhos || [], opcao: p.opcao || 'tamanho', foto: 'assets/img/produtos/mini/' + p.foto.replace(/\.\w+$/, '.webp') };
+          var arquivos = p.fotos || (p.foto ? [p.foto] : []);
+          var mini = function (f) { return 'assets/img/produtos/mini/' + f.replace(/\.\w+$/, '.webp'); };
+          var fotoDaCor = {};
+          (p.cores || []).forEach(function (c) { if (arquivos[c.foto]) fotoDaCor[c.nome] = mini(arquivos[c.foto]); });
+          mapa[p.ref] = {
+            nome: p.nome, preco: promo ? p.promocao : p.preco, de: promo ? p.preco : 0, tamanhos: p.tamanhos || [],
+            cores: (p.cores || []).map(function (c) { return c.nome; }), fotoDaCor: fotoDaCor, foto: arquivos[0] ? mini(arquivos[0]) : ''
+          };
         });
         return mapa;
       });
@@ -150,12 +179,15 @@
     var validos = lista.filter(function (i) {
       var p = mapa[i.ref];
       if (!p) return false;
-      return p.tamanhos.length ? p.tamanhos.indexOf(i.tamanho) !== -1 : i.tamanho === '';
+      var tamanhoOk = p.tamanhos.length ? p.tamanhos.indexOf(i.tamanho) !== -1 : i.tamanho === '';
+      var corOk = p.cores.length ? p.cores.indexOf(i.cor) !== -1 : i.cor === '';
+      return tamanhoOk && corOk;
     });
     if (validos.length !== lista.length) gravar(validos);
     return validos.map(function (i) {
       var p = mapa[i.ref];
-      return { ref: i.ref, tamanho: i.tamanho, opcao: p.opcao, qtd: i.qtd, chave: chaveDe(i), nome: p.nome, preco: p.preco, de: p.de, foto: p.foto, subtotal: p.preco * i.qtd,
+      return { ref: i.ref, cor: i.cor, tamanho: i.tamanho, qtd: i.qtd, chave: chaveDe(i), nome: p.nome, preco: p.preco, de: p.de,
+        foto: p.fotoDaCor[i.cor] || p.foto, subtotal: p.preco * i.qtd,
         economia: p.de > p.preco ? (p.de - p.preco) * i.qtd : 0 };
     });
   }
@@ -204,10 +236,11 @@
   }
 
   document.addEventListener('click', function (ev) {
-    var tamanho = ev.target.closest('.tamanho');
-    if (tamanho) {
-      $$('.tamanho', tamanho.closest('ul')).forEach(function (b) {
-        b.setAttribute('aria-pressed', b === tamanho ? 'true' : 'false');
+    // cor e tamanho: um botão marcado por lista
+    var escolha = ev.target.closest('.escolha');
+    if (escolha) {
+      $$('.escolha', escolha.closest('ul')).forEach(function (b) {
+        b.setAttribute('aria-pressed', b === escolha ? 'true' : 'false');
       });
       avisoDaJanela('');
       return;
@@ -220,13 +253,14 @@
     var naJanela = botao.hasAttribute('data-m-carrinho') || botao.hasAttribute('data-m-comprar');
     var comprarAgora = botao.hasAttribute('data-comprar-agora');
 
-    // peça com tamanho: abre os detalhes para a pessoa escolher
-    if (!naJanela && botao.hasAttribute('data-tem-tamanho')) {
+    // peça com cor ou tamanho: abre os detalhes para a pessoa escolher
+    if (!naJanela && botao.hasAttribute('data-tem-escolha')) {
       var foto = $('.peca[data-ref="' + ref + '"] [data-abrir-peca]');
       if (foto) {
         foto.click();
         catalogo().then(function (mapa) {
-          setTimeout(function () { avisoDaJanela(pedirEscolha(mapa[ref])); }, 40);
+          var p = mapa[ref];
+          if (p) setTimeout(function () { avisoDaJanela(pedirEscolha(p.cores.length > 0, p.tamanhos.length > 0)); }, 40);
         });
       } else {
         // fora da página de produtos (destaques da página inicial)
@@ -238,23 +272,27 @@
     catalogo().then(function (mapa) {
       var p = mapa[ref];
       if (!p) return;
-      var escolhido = '';
-      if (p.tamanhos.length) {
-        var marcado = $('.modal .tamanho[aria-pressed="true"]');
-        if (!marcado) {
-          avisoDaJanela(pedirEscolha(p));
-          var primeiro = $('.modal .tamanho');
-          if (primeiro) primeiro.focus();
-          return;
-        }
-        escolhido = marcado.getAttribute('data-tamanho');
+      var corMarcada = $('.modal .cor[aria-pressed="true"]');
+      var tamanhoMarcado = $('.modal .tamanho[aria-pressed="true"]');
+      var faltaCor = p.cores.length > 0 && !corMarcada;
+      var faltaTamanho = p.tamanhos.length > 0 && !tamanhoMarcado;
+      if (faltaCor || faltaTamanho) {
+        avisoDaJanela(pedirEscolha(faltaCor, faltaTamanho));
+        var primeiro = $(faltaCor ? '.modal .cor' : '.modal .tamanho');
+        if (primeiro) primeiro.focus();
+        return;
       }
-      adicionar(ref, escolhido);
+      var item = {
+        nome: p.nome,
+        cor: p.cores.length ? corMarcada.getAttribute('data-cor') : '',
+        tamanho: p.tamanhos.length ? tamanhoMarcado.getAttribute('data-tamanho') : ''
+      };
+      adicionar(ref, item.cor, item.tamanho);
       if (comprarAgora) {
         window.location.href = 'finalizar.html';
         return;
       }
-      avisar(p.nome + (escolhido ? ' (' + escolhido + ')' : '') + ' foi para o carrinho.');
+      avisar(nomeComEscolhas(item) + ' foi para o carrinho.');
       botao.classList.add('is-adicionado');
       setTimeout(function () { botao.classList.remove('is-adicionado'); }, 1400);
     });
@@ -294,7 +332,10 @@
           '<button type="button" class="item__remover" data-remover>Remover</button>';
         $('.item__foto', li).src = i.foto;
         $('.item__nome', li).textContent = i.nome;
-        $('.item__detalhe', li).textContent = i.tamanho ? nomeDaEscolha(i.opcao) + ': ' + i.tamanho : 'Ref. ' + i.ref;
+        var detalhes = [];
+        if (i.cor) detalhes.push('Cor: ' + i.cor);
+        if (i.tamanho) detalhes.push('Tamanho: ' + i.tamanho);
+        $('.item__detalhe', li).textContent = detalhes.length ? detalhes.join(' · ') : 'Ref. ' + i.ref;
         var precoEl = $('.item__preco', li);
         if (i.de > i.preco) {
           var de = document.createElement('s');
@@ -377,7 +418,7 @@
         var li = document.createElement('li');
         li.className = 'resumo__item';
         li.innerHTML = '<span class="resumo__item-nome"></span><span class="resumo__item-valor"></span>';
-        $('.resumo__item-nome', li).textContent = i.qtd + '× ' + i.nome + (i.tamanho ? ' (' + i.tamanho + ')' : '');
+        $('.resumo__item-nome', li).textContent = i.qtd + '× ' + nomeComEscolhas(i);
         $('.resumo__item-valor', li).textContent = reais(i.subtotal);
         ul.appendChild(li);
       });
@@ -526,7 +567,7 @@
       if (!METODOS[metodo]) return falhar(form.querySelector('input[name="metodo"]'), 'Escolha a forma de pagamento.');
       if (!itens.length) return falhar(null, 'Seu carrinho está vazio.');
       return {
-        itens: itens.map(function (i) { return { ref: i.ref, tamanho: i.tamanho, qtd: i.qtd }; }),
+        itens: itens.map(function (i) { return { ref: i.ref, cor: i.cor, tamanho: i.tamanho, qtd: i.qtd }; }),
         cliente: { nome: nome, whatsapp: whats, email: email },
         entrega: entrega,
         metodo: metodo
@@ -539,7 +580,7 @@
         metodo: pedido.metodo,
         entrega: pedido.entrega,
         nome: pedido.cliente.nome,
-        itens: itens.map(function (i) { return { nome: i.nome, tamanho: i.tamanho, opcao: i.opcao, qtd: i.qtd, subtotal: i.subtotal }; }),
+        itens: itens.map(function (i) { return { nome: i.nome, cor: i.cor, tamanho: i.tamanho, qtd: i.qtd, subtotal: i.subtotal }; }),
         total: somar(itens)
       }));
     }
@@ -612,7 +653,8 @@
       if (p.numero) linhas.push('Pedido: ' + p.numero);
       linhas.push('');
       (p.itens || []).forEach(function (i) {
-        linhas.push('• ' + i.qtd + 'x ' + i.nome + (i.tamanho ? ' (' + nomeDaEscolha(i.opcao).toLowerCase() + ' ' + i.tamanho + ')' : '') + ': ' + reais(i.subtotal));
+        var e = escolhas(i, true);
+        linhas.push('• ' + i.qtd + 'x ' + i.nome + (e ? ' (' + e + ')' : '') + ': ' + reais(i.subtotal));
       });
       linhas.push('Total: ' + reais(p.total || 0));
       linhas.push('Pagamento: ' + (METODOS[p.metodo] || '-'));
@@ -666,7 +708,7 @@
       pedido.itens.forEach(function (i) {
         var li = document.createElement('li');
         li.innerHTML = '<span></span><span></span>';
-        li.firstChild.textContent = i.qtd + '× ' + i.nome + (i.tamanho ? ' (' + i.tamanho + ')' : '');
+        li.firstChild.textContent = i.qtd + '× ' + nomeComEscolhas(i);
         li.lastChild.textContent = reais(i.subtotal);
         ul.appendChild(li);
       });

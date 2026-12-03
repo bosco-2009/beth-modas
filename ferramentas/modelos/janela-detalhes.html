@@ -4,6 +4,7 @@
     <button class="modal__fechar" type="button" data-fechar aria-label="Fechar"><svg class="icone" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6 6 18"/></svg></button>
     <figure class="modal__foto" data-m-foto>
       <div class="modal__moldura"><img class="modal__img" alt="" data-m-img></div>
+      <div class="modal__miniaturas" role="group" aria-label="Fotos do produto" data-m-miniaturas hidden></div>
       <figcaption class="modal__legenda" id="modal-legenda" data-m-legenda></figcaption>
       <span class="modal__dica" aria-hidden="true"><svg class="icone" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5M10.5 8v5M8 10.5h5"/></g></svg><span data-m-dica>Passe o mouse para ampliar</span></span>
     </figure>
@@ -15,6 +16,10 @@
       </p>
       <p class="modal__preco" data-m-preco-area hidden><s class="modal__preco-de" data-m-preco-de hidden></s> <span data-m-preco></span> <span class="modal__desconto" data-m-desconto hidden></span></p>
       <p class="modal__descricao" data-m-descricao></p>
+      <div class="modal__tamanhos" data-m-cores-area hidden>
+        <p class="modal__rotulo" id="modal-cores-rotulo">Escolha a cor</p>
+        <ul class="modal__lista-tamanhos" data-m-cores aria-labelledby="modal-cores-rotulo"></ul>
+      </div>
       <div class="modal__tamanhos" data-m-tamanhos-area hidden>
         <p class="modal__rotulo" id="modal-tamanhos-rotulo">Escolha o tamanho</p>
         <ul class="modal__lista-tamanhos" data-m-tamanhos aria-labelledby="modal-tamanhos-rotulo"></ul>

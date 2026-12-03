@@ -549,8 +549,10 @@
       precoDe: $('[data-m-preco-de]', modal),
       desconto: $('[data-m-desconto]', modal),
       descricao: $('[data-m-descricao]', modal),
+      miniaturas: $('[data-m-miniaturas]', modal),
+      coresArea: $('[data-m-cores-area]', modal),
+      cores: $('[data-m-cores]', modal),
       tamanhosArea: $('[data-m-tamanhos-area]', modal),
-      tamanhosRotulo: $('#modal-tamanhos-rotulo', modal),
       tamanhos: $('[data-m-tamanhos]', modal),
       whats: $('[data-m-whats]', modal),
       carrinho: $('[data-m-carrinho]', modal),
@@ -576,6 +578,15 @@
       return null;
     }
 
+    // links antigos: cada cor já foi um produto separado (ex.: #BM-05 era o trio verde)
+    function porRefAntiga(ref) {
+      for (var i = 0; i < pecas.length; i++) {
+        var antigas = pecas[i].antigas || {};
+        if (Object.prototype.hasOwnProperty.call(antigas, ref)) return { peca: pecas[i], cor: antigas[ref] };
+      }
+      return null;
+    }
+
     function cartao(ref) {
       return $('.peca[data-ref="' + (window.CSS && CSS.escape ? CSS.escape(ref) : ref) + '"] .peca__foto');
     }
@@ -585,8 +596,32 @@
       return refs.length ? refs : pecas.map(function (p) { return p.ref; });
     }
 
+    // galeria: o produto pode ter várias fotos, e cada cor pode apontar para a sua
+    var fotosAtuais = [];
+    function mostrarFoto(i) {
+      if (!fotosAtuais[i]) return;
+      tirarZoom();
+      img.src = fotosAtuais[i].foto;
+      $$('.modal__miniatura', c.miniaturas).forEach(function (b, k) {
+        b.setAttribute('aria-pressed', k === i ? 'true' : 'false');
+      });
+    }
+
+    function botaoEscolha(classe, atributo, valor) {
+      var li = document.createElement('li');
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'escolha ' + classe;
+      b.setAttribute(atributo, valor);
+      b.setAttribute('aria-pressed', 'false');
+      b.textContent = valor;
+      li.appendChild(b);
+      return li;
+    }
+
     function preencher(p) {
-      img.src = p.foto;
+      fotosAtuais = p.fotos && p.fotos.length ? p.fotos : [{ foto: p.foto, mini: p.mini }];
+      img.src = fotosAtuais[0].foto;
       img.alt = p.nome;
       if (p.w && p.h) { img.width = p.w; img.height = p.h; }
       c.categoria.textContent = p.categoria || '';
@@ -600,21 +635,32 @@
       c.desconto.textContent = p.de ? '-' + p.desconto + '%' : '';
       c.desconto.hidden = !p.de;
       c.descricao.textContent = p.descricao || '';
+      c.miniaturas.innerHTML = '';
+      if (fotosAtuais.length > 1) {
+        fotosAtuais.forEach(function (f, i) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'modal__miniatura';
+          b.setAttribute('data-foto', i);
+          b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+          b.setAttribute('aria-label', 'Foto ' + (i + 1) + ' de ' + fotosAtuais.length);
+          var m = document.createElement('img');
+          m.src = f.mini;
+          m.alt = '';
+          m.width = 60;
+          m.height = 80;
+          m.decoding = 'async';
+          b.appendChild(m);
+          c.miniaturas.appendChild(b);
+        });
+      }
+      c.miniaturas.hidden = fotosAtuais.length < 2;
+      c.cores.innerHTML = '';
+      (p.cores || []).forEach(function (cor) { c.cores.appendChild(botaoEscolha('cor', 'data-cor', cor.nome)); });
+      c.coresArea.hidden = !(p.cores && p.cores.length);
       c.tamanhos.innerHTML = '';
-      (p.tamanhos || []).forEach(function (t) {
-        var li = document.createElement('li');
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'tamanho';
-        b.setAttribute('data-tamanho', t);
-        b.setAttribute('aria-pressed', 'false');
-        b.textContent = t;
-        li.appendChild(b);
-        c.tamanhos.appendChild(li);
-      });
+      (p.tamanhos || []).forEach(function (t) { c.tamanhos.appendChild(botaoEscolha('tamanho', 'data-tamanho', t)); });
       c.tamanhosArea.hidden = !(p.tamanhos && p.tamanhos.length);
-      // a mesma escolha serve para tamanho (blusas) e para cor (mochila)
-      if (c.tamanhosRotulo) c.tamanhosRotulo.textContent = p.opcao === 'cor' ? 'Escolha a cor' : 'Escolha o tamanho';
       if (c.aviso) c.aviso.hidden = true;
       if (c.carrinho) c.carrinho.setAttribute('data-ref', p.ref);
       if (c.comprar) c.comprar.setAttribute('data-ref', p.ref);
@@ -623,6 +669,21 @@
       // o endereço da página aponta para o produto aberto (dá para compartilhar o link)
       if (window.history && history.replaceState) history.replaceState(null, '', '#' + p.ref);
     }
+
+    c.miniaturas.addEventListener('click', function (ev) {
+      var b = ev.target.closest('.modal__miniatura');
+      if (b) mostrarFoto(Number(b.getAttribute('data-foto')));
+    });
+
+    // escolher a cor mostra a foto dela (a marcação do botão fica com o carrinho, em loja.js)
+    c.cores.addEventListener('click', function (ev) {
+      var b = ev.target.closest('.cor');
+      var p = porRef(refAtual);
+      if (!b || !p) return;
+      (p.cores || []).forEach(function (cor) {
+        if (cor.nome === b.getAttribute('data-cor') && typeof cor.foto === 'number') mostrarFoto(cor.foto);
+      });
+    });
 
     function linkDoProduto(ref) {
       return window.location.href.split('#')[0] + '#' + ref;
@@ -854,12 +915,17 @@
     var hash = window.location.hash.slice(1);
     try { hash = decodeURIComponent(hash); } catch (e) { /* usa o texto como veio */ }
     var pedido = porRef(hash);
+    var antiga = pedido ? null : porRefAntiga(hash);
+    if (antiga) pedido = antiga.peca;
     if (pedido) {
       var alvo = cartao(pedido.ref);
       if (alvo) alvo.scrollIntoView({ block: 'center' });
       setTimeout(function () {
         preencher(pedido);
         abrir(false, alvo);
+        // link antigo de uma cor: já abre com ela escolhida
+        var botaoCor = antiga && $$('.cor', c.cores).filter(function (b) { return b.getAttribute('data-cor') === antiga.cor; })[0];
+        if (botaoCor) botaoCor.click();
       }, 350);
     }
   }

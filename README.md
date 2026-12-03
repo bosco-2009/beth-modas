@@ -12,7 +12,21 @@ O pagamento online usa o Mercado Pago e roda no próprio HostGator (`api/pagamen
 Para ativar, siga o [PAGAMENTO.md](PAGAMENTO.md); enquanto não estiver ativado, a finalização envia o pedido
 para a loja pelo WhatsApp (21) 96595-9409.
 
-Produtos e preços ficam em `dados/produtos.json`; depois de editar, rode `python3 ferramentas/gerar_paginas.py`.
+Produtos e preços ficam em `dados/produtos.json`. A cliente acrescenta produtos e promoções pelo celular,
+no painel da Área do cliente do Portfólio BR, que grava as mudanças direto no `main`.
+A cada mudança no `main`, a publicação gera as páginas sozinha. Para conferir no computador antes,
+rode `python3 ferramentas/gerar_paginas.py`.
+
+Cada produto tem:
+- `"fotos"`: os arquivos em `assets/img/produtos/` (3:4, de preferência 900 × 1200). A primeira aparece na vitrine.
+- `"cores"` (opcional): por exemplo, `[{"nome": "Azul", "foto": 0}, {"nome": "Preta"}]`. O número é a posição
+  da foto daquela cor em `"fotos"`, e escolher a cor mostra essa foto. Sem o número, a cor não tem foto própria.
+- `"tamanhos"` (opcional): por exemplo, `["M", "G"]`.
+
+O site pede a escolha da cor e do tamanho antes de pôr no carrinho, e o pagamento confere as duas.
+`"antigas"` guarda as referências de quando cada cor era um produto separado
+(`{"BM-05": "Verde"}`): o link antigo `produtos.html#BM-05` abre o produto já na cor verde.
+
 Promoção: acrescente `"promocao": 59.99` (o preço promocional) ao produto; o `"preco"` vira o "De" riscado.
 O site mostra o desconto, o filtro e a seção "Promoções", e o pagamento cobra o promocional. Para encerrar, apague o campo.
 

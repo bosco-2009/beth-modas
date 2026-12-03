@@ -124,20 +124,36 @@ function validar($corpo, $catalogo)
         if (!is_int($qtd) || $qtd < 1 || $qtd > 20) {
             throw new ErroPedido('Quantidade inválida.');
         }
-        // a escolha do produto é de tamanho (blusas) ou de cor (mochila); vem no mesmo campo
+        // cor e tamanho: cada um tem de estar na lista do produto (ou vir vazio, se ele não tiver lista)
+        $fotos = isset($p['fotos']) && is_array($p['fotos']) && $p['fotos'] ? array_values($p['fotos']) : [isset($p['foto']) ? $p['foto'] : ''];
+        $foto = (string) $fotos[0];
+        $cor = isset($i['cor']) && is_string($i['cor']) ? $i['cor'] : '';
+        $cores = [];
+        foreach (isset($p['cores']) && is_array($p['cores']) ? $p['cores'] : [] as $c) {
+            if (!is_array($c) || !isset($c['nome']) || !is_string($c['nome'])) {
+                continue;
+            }
+            $cores[] = $c['nome'];
+            // a foto do item no Mercado Pago é a da cor escolhida
+            if ($c['nome'] === $cor && isset($c['foto']) && is_int($c['foto']) && isset($fotos[$c['foto']])) {
+                $foto = (string) $fotos[$c['foto']];
+            }
+        }
+        if ($cores ? !in_array($cor, $cores, true) : $cor !== '') {
+            throw new ErroPedido('Escolha uma cor válida para ' . $p['nome'] . '.');
+        }
         $tamanho = isset($i['tamanho']) && is_string($i['tamanho']) ? $i['tamanho'] : '';
         $tamanhos = isset($p['tamanhos']) && is_array($p['tamanhos']) ? $p['tamanhos'] : [];
-        $opcao = isset($p['opcao']) && $p['opcao'] === 'cor' ? 'cor' : 'tamanho';
         if ($tamanhos ? !in_array($tamanho, $tamanhos, true) : $tamanho !== '') {
-            throw new ErroPedido(($opcao === 'cor' ? 'Escolha uma cor válida para ' : 'Escolha um tamanho válido para ') . $p['nome'] . '.');
+            throw new ErroPedido('Escolha um tamanho válido para ' . $p['nome'] . '.');
         }
         // o preço sempre vem do catálogo da loja, nunca do navegador; em promoção, vale o promocional
         $preco = (float) $p['preco'];
         if (isset($p['promocao']) && is_numeric($p['promocao']) && $p['promocao'] > 0 && $p['promocao'] < $preco) {
             $preco = (float) $p['promocao'];
         }
-        $itens[] = ['ref' => $ref, 'nome' => (string) $p['nome'], 'foto' => (string) $p['foto'],
-            'preco' => $preco, 'tamanho' => $tamanho, 'opcao' => $opcao, 'qtd' => $qtd];
+        $itens[] = ['ref' => $ref, 'nome' => (string) $p['nome'], 'foto' => $foto,
+            'preco' => $preco, 'cor' => $cor, 'tamanho' => $tamanho, 'qtd' => $qtd];
     }
 
     $c = isset($corpo['cliente']) && is_array($corpo['cliente']) ? $corpo['cliente'] : [];
@@ -177,6 +193,19 @@ function validar($corpo, $catalogo)
         throw new ErroPedido('Escolha a forma de pagamento.');
     }
     return ['itens' => $itens, 'cliente' => $cliente, 'entrega' => $entrega, 'metodo' => $metodo];
+}
+
+// "cor Azul, tamanho M" (ou só um dos dois, ou nada)
+function escolhas($i)
+{
+    $partes = [];
+    if ($i['cor'] !== '') {
+        $partes[] = 'cor ' . $i['cor'];
+    }
+    if ($i['tamanho'] !== '') {
+        $partes[] = 'tamanho ' . $i['tamanho'];
+    }
+    return implode(', ', $partes);
 }
 
 function uuid()
@@ -336,7 +365,8 @@ function montarPreferencia($pedido, $numero, $pagamento, $site)
             . ', ' . $entrega['bairro'] . ', ' . $entrega['cidade'] . ', CEP ' . $entrega['cep']
         : 'Retirada na loja';
     $resumo = implode('; ', array_map(function ($i) {
-        return $i['qtd'] . 'x ' . $i['nome'] . ($i['tamanho'] !== '' ? ' (' . $i['tamanho'] . ')' : '');
+        $e = escolhas($i);
+        return $i['qtd'] . 'x ' . $i['nome'] . ($e !== '' ? ' (' . $e . ')' : '');
     }, $itens));
     $total = 0.0;
     foreach ($itens as $i) {
@@ -347,7 +377,7 @@ function montarPreferencia($pedido, $numero, $pagamento, $site)
         'items' => array_map(function ($i) use ($site) {
             return [
                 'id' => $i['ref'],
-                'title' => $i['tamanho'] !== '' ? $i['nome'] . ' - ' . $i['opcao'] . ' ' . $i['tamanho'] : $i['nome'],
+                'title' => escolhas($i) !== '' ? $i['nome'] . ' - ' . str_replace(', ', ' - ', escolhas($i)) : $i['nome'],
                 'quantity' => $i['qtd'],
                 'unit_price' => $i['preco'],
                 'currency_id' => 'BRL',

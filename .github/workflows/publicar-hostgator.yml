@@ -1,4 +1,6 @@
-# Publica o site em https://bethmodas.com (HostGator) a cada mudança aprovada no main.
+# Publica o site em https://bethmodas.com (HostGator) a cada mudança no main.
+# Antes, gera as páginas a partir de dados/produtos.json (o painel da cliente só muda o catálogo e as fotos)
+# e guarda no main as páginas geradas, se mudaram.
 #
 # Uma vez só, cadastre em Settings → Secrets and variables → Actions → New repository secret:
 #   FTP_SERVIDOR  servidor FTP do HostGator (ex.: ftp.bethmodas.com)
@@ -15,7 +17,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write  # guardar no main as páginas geradas
 
 # uma publicação por vez, sem cancelar a que já está enviando arquivos
 concurrency:
@@ -33,7 +35,31 @@ jobs:
         run: echo "::notice::Publicação no HostGator desligada. Cadastre FTP_SERVIDOR, FTP_USUARIO e FTP_SENHA nos segredos do repositório."
 
       - uses: actions/checkout@v4
-        if: env.TEM_FTP == 'true'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      # se o catálogo tiver algum erro, o gerador para aqui e o site no ar continua como estava
+      - name: Gerar as páginas
+        run: |
+          pip install --disable-pip-version-check -q pillow==13.0.0
+          python ferramentas/gerar_paginas.py
+
+      # o push feito com o GITHUB_TOKEN não dispara esta publicação de novo
+      - name: Guardar as páginas geradas no main
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git add -A
+          if git diff --cached --quiet; then
+            echo "As páginas já estavam atualizadas."
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -q -m "Atualiza as páginas geradas do site"
+          if ! git push -q origin HEAD:main; then
+            echo "::notice::O main mudou durante a geração; a próxima publicação guarda as páginas."
+          fi
 
       # A chave vai só para o servidor, em api/config-segredo.php (bloqueado pelo .htaccess).
       # Sem o segredo, o arquivo não é criado e a finalização continua pelo WhatsApp.
