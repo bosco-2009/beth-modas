@@ -364,23 +364,6 @@
       "antigas": {
         "BM-25": "Verde"
       }
-    },
-    {
-      "ref": "BM-26",
-      "nome": "Biquíni de fita",
-      "cat": "praia",
-      "categoria": "Moda praia",
-      "preco": 3000,
-      "fotos": [
-        "biquini-de-fita-bm-26-1.jpg",
-        "biquini-de-fita-bm-26-2.jpg",
-        "biquini-de-fita-bm-26-3.jpg"
-      ],
-      "cores": [],
-      "tamanhos": [
-        "Único"
-      ],
-      "descricao": "Tamanho único"
     }
   ]
 }
