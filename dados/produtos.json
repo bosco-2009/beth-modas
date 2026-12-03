@@ -47,19 +47,20 @@
       "nome": "Bolsa transversal de couro",
       "cat": "bolsas",
       "categoria": "Bolsas de couro",
-      "preco": 199.0,
+      "preco": 199,
       "fotos": [
         "bolsa-transversal-couro.jpg"
       ],
       "tamanhos": [],
-      "descricao": "Bolsa de couro com alça longa transversal e aba frontal com pesponto aparente. Na foto: tons de preto, marrom e caramelo."
+      "descricao": "Bolsa de couro com alça longa transversal e aba frontal com pesponto aparente. Na foto: tons de preto, marrom e caramelo.",
+      "promocao": 159.2
     },
     {
       "ref": "BM-02",
       "nome": "Bolsa de mão de couro",
       "cat": "bolsas",
       "categoria": "Bolsas de couro",
-      "preco": 384.0,
+      "preco": 384,
       "fotos": [
         "bolsa-mao-couro.jpg"
       ],
@@ -72,7 +73,7 @@
       "nome": "Top de amarrar",
       "cat": "tops",
       "categoria": "Tops",
-      "preco": 10.0,
+      "preco": 10,
       "fotos": [
         "top-amarrar.jpg"
       ],
@@ -84,7 +85,7 @@
       "nome": "Trio kimono, top e short",
       "cat": "combos",
       "categoria": "Combos",
-      "preco": 89.0,
+      "preco": 89,
       "fotos": [
         "trio-kimono-amarelo.jpg",
         "trio-kimono-verde.jpg"
@@ -111,7 +112,7 @@
       "nome": "Blusa degagê azul",
       "cat": "blusas",
       "categoria": "Blusas",
-      "preco": 40.0,
+      "preco": 40,
       "fotos": [
         "blusa-degage-azul.jpg"
       ],
@@ -135,7 +136,7 @@
       "nome": "Blusa forrada",
       "cat": "blusas",
       "categoria": "Blusas",
-      "preco": 37.0,
+      "preco": 37,
       "fotos": [
         "blusa-forrada-azul.jpg",
         "blusa-forrada-bege.jpg",
@@ -170,7 +171,7 @@
       "nome": "Hidratante para bolsas",
       "cat": "cuidados",
       "categoria": "Cuidados",
-      "preco": 20.0,
+      "preco": 20,
       "fotos": [
         "hidratante-bolsas.jpg"
       ],
@@ -182,7 +183,7 @@
       "nome": "Vestido midi com cinto",
       "cat": "vestidos",
       "categoria": "Vestidos",
-      "preco": 135.0,
+      "preco": 135,
       "fotos": [
         "vestido-midi-cinto-verde.jpg",
         "vestido-midi-cinto-azul.jpg"
@@ -209,7 +210,7 @@
       "nome": "Batom da vovó",
       "cat": "beleza",
       "categoria": "Beleza",
-      "preco": 5.0,
+      "preco": 5,
       "fotos": [
         "batom-da-vovo.jpg"
       ],
@@ -221,7 +222,7 @@
       "nome": "Vestido bordado com bojo",
       "cat": "vestidos",
       "categoria": "Vestidos",
-      "preco": 165.0,
+      "preco": 165,
       "fotos": [
         "vestido-bordado-bojo.jpg"
       ],
@@ -234,7 +235,7 @@
       "nome": "Vestido longo de poá azul",
       "cat": "vestidos",
       "categoria": "Vestidos",
-      "preco": 95.0,
+      "preco": 95,
       "fotos": [
         "vestido-longo-poa-azul.jpg"
       ],
@@ -246,7 +247,7 @@
       "nome": "Conjunto de viscolinho bege",
       "cat": "combos",
       "categoria": "Combos",
-      "preco": 120.0,
+      "preco": 120,
       "fotos": [
         "conjunto-viscolinho-bege.jpg"
       ],
@@ -258,7 +259,7 @@
       "nome": "Mochila de couro",
       "cat": "bolsas",
       "categoria": "Bolsas de couro",
-      "preco": 399.0,
+      "preco": 399,
       "fotos": [
         "mochila-couro.jpg"
       ],
@@ -285,7 +286,7 @@
       "nome": "Porta-níquel de couro",
       "cat": "acessorios",
       "categoria": "Acessórios",
-      "preco": 15.0,
+      "preco": 15,
       "fotos": [
         "porta-niquel-couro.jpg"
       ],
@@ -297,7 +298,7 @@
       "nome": "Vestido curto com laço",
       "cat": "vestidos",
       "categoria": "Vestidos",
-      "preco": 85.0,
+      "preco": 85,
       "fotos": [
         "vestido-curto-laco-azul.jpg",
         "vestido-curto-laco-vermelho.jpg",
@@ -332,7 +333,7 @@
       "nome": "T-shirt plus size Teddy Bear",
       "cat": "blusas",
       "categoria": "Blusas",
-      "preco": 45.0,
+      "preco": 45,
       "fotos": [
         "tshirt-plus-size-teddy-bear.jpg"
       ],
@@ -344,7 +345,7 @@
       "nome": "T-shirt de corações",
       "cat": "blusas",
       "categoria": "Blusas",
-      "preco": 30.0,
+      "preco": 30,
       "fotos": [
         "tshirt-coracoes-azul.jpg",
         "tshirt-coracoes-verde.jpg"
