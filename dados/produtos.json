@@ -364,6 +364,20 @@
       "antigas": {
         "BM-25": "Verde"
       }
+    },
+    {
+      "ref": "BM-26",
+      "nome": "Maiô Plus Size",
+      "cat": "praia",
+      "categoria": "Moda praia",
+      "preco": 120,
+      "fotos": [
+        "maio-plus-size-bm-26-1.jpg",
+        "maio-plus-size-bm-26-2.jpg"
+      ],
+      "cores": [],
+      "tamanhos": [],
+      "descricao": "Tecido Ana ruga todo forrado veste do 46 ao 54"
     }
   ]
 }
