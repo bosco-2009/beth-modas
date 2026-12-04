@@ -440,6 +440,22 @@
         "Único"
       ],
       "descricao": "Blusa tecido visco linho"
+    },
+    {
+      "ref": "BM-30",
+      "nome": "Vestido floral",
+      "cat": "vestidos",
+      "categoria": "Vestidos",
+      "preco": 120,
+      "fotos": [
+        "vestido-floral-bm-30-1.jpg"
+      ],
+      "cores": [],
+      "tamanhos": [
+        "P",
+        "M"
+      ],
+      "descricao": "Vestido Floral"
     }
   ]
 }
