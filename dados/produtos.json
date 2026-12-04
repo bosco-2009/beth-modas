@@ -456,6 +456,22 @@
         "M"
       ],
       "descricao": "Vestido Floral"
+    },
+    {
+      "ref": "BM-31",
+      "nome": "Conjunto 13",
+      "cat": "calcas",
+      "categoria": "Calças",
+      "preco": 120,
+      "fotos": [
+        "conjunto-13-bm-31-1.jpg"
+      ],
+      "cores": [],
+      "tamanhos": [
+        "G",
+        "GG"
+      ],
+      "descricao": "Conjunto de Alfaiataria"
     }
   ]
 }
