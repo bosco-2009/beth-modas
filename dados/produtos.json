@@ -399,6 +399,27 @@
         "Único"
       ],
       "descricao": "Biquíni Hot Pant Elegância e Conforto! Realce sua beleza com esse biquíni hot pant que une charme, conforto e sofisticação. A calcinha de cintura alta valoriza a silhueta, enquanto o top cortininha garante um toque moderno e feminino. Perfeito para aproveitar o verão"
+    },
+    {
+      "ref": "BM-28",
+      "nome": "Biquíni de laço",
+      "cat": "praia",
+      "categoria": "Moda praia",
+      "preco": 50,
+      "fotos": [
+        "biquini-de-laco-bm-28-1.jpg",
+        "biquini-de-laco-bm-28-2.jpg",
+        "biquini-de-laco-bm-28-3.jpg",
+        "biquini-de-laco-bm-28-4.jpg",
+        "biquini-de-laco-bm-28-5.jpg",
+        "biquini-de-laco-bm-28-6.jpg",
+        "biquini-de-laco-bm-28-7.jpg"
+      ],
+      "cores": [],
+      "tamanhos": [
+        "Único"
+      ],
+      "descricao": "Biquíni de laço Confeccionado em tecido Lycra de alta qualidade, este conjunto oferece toque macio, elasticidade na medida certa e ajuste perfeito ao corpo."
     }
   ]
 }
