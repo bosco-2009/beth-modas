@@ -420,6 +420,26 @@
         "Único"
       ],
       "descricao": "Biquíni de laço Confeccionado em tecido Lycra de alta qualidade, este conjunto oferece toque macio, elasticidade na medida certa e ajuste perfeito ao corpo."
+    },
+    {
+      "ref": "BM-29",
+      "nome": "Blusa Bia",
+      "cat": "blusas",
+      "categoria": "Blusas",
+      "preco": 39,
+      "fotos": [
+        "blusa-bia-bm-29-1.jpg"
+      ],
+      "cores": [
+        {
+          "nome": "Azul/vermelha/Coral",
+          "foto": 0
+        }
+      ],
+      "tamanhos": [
+        "Único"
+      ],
+      "descricao": "Blusa tecido visco linho"
     }
   ]
 }
