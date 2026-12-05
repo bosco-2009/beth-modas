@@ -166,33 +166,6 @@
       "descricao": "Hidratante para bolsas, em bisnaga com tampa rosa, azul ou branca."
     },
     {
-      "ref": "BM-12",
-      "nome": "Vestido midi com cinto",
-      "cat": "vestidos",
-      "categoria": "Vestidos",
-      "preco": 135,
-      "fotos": [
-        "vestido-midi-cinto-verde.jpg",
-        "vestido-midi-cinto-azul.jpg"
-      ],
-      "cores": [
-        {
-          "nome": "Verde-água",
-          "foto": 0
-        },
-        {
-          "nome": "Azul",
-          "foto": 1
-        }
-      ],
-      "tamanhos": [],
-      "descricao": "Vestido midi sem mangas, com cinto de fivela na cintura e saia evasê. Cores: verde-água e azul.",
-      "destaque": true,
-      "antigas": {
-        "BM-13": "Azul"
-      }
-    },
-    {
       "ref": "BM-14",
       "nome": "Batom da vovó",
       "cat": "beleza",
@@ -497,6 +470,8 @@
     }
   ],
   "refs_excluidas": [
-    "BM-07"
+    "BM-07",
+    "BM-12",
+    "BM-13"
   ]
 }
