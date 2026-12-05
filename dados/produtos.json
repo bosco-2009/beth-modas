@@ -472,6 +472,25 @@
         "GG"
       ],
       "descricao": "Conjunto de Alfaiataria"
+    },
+    {
+      "ref": "BM-32",
+      "nome": "Blusa laço",
+      "cat": "blusas",
+      "categoria": "Blusas",
+      "preco": 35,
+      "fotos": [
+        "blusa-laco-bm-32-1.jpg"
+      ],
+      "cores": [
+        {
+          "nome": "Bege Vermelha Coral"
+        }
+      ],
+      "tamanhos": [
+        "Único"
+      ],
+      "descricao": "Tecido viscolinho"
     }
   ]
 }
