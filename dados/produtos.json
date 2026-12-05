@@ -491,6 +491,21 @@
         "Único"
       ],
       "descricao": "Tecido viscolinho"
+    },
+    {
+      "ref": "BM-33",
+      "nome": "Vestido de linho",
+      "cat": "vestidos",
+      "categoria": "Vestidos",
+      "preco": 179,
+      "fotos": [
+        "vestido-de-linho-bm-33-1.jpg"
+      ],
+      "cores": [],
+      "tamanhos": [
+        "Único"
+      ],
+      "descricao": "Aquele vestido que une o clássico ao moderno na medida certa! ✨ Em tom neutro super versátil e textura rústica sofisticada, ele conta com recortes estratégicos em vivo preto que alongam e valorizam a silhueta, além do decote quadrado que é pura elegância. Do almoço especial às festas de fim de ano, é a peça única que resolve o look sem esforço. 🖤🥂"
     }
   ]
 }
