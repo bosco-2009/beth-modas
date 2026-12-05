@@ -105,18 +105,6 @@
       }
     },
     {
-      "ref": "BM-06",
-      "nome": "Blusa degagê azul",
-      "cat": "blusas",
-      "categoria": "Blusas",
-      "preco": 40,
-      "fotos": [
-        "blusa-degage-azul.jpg"
-      ],
-      "tamanhos": [],
-      "descricao": "Blusa sem mangas com decote degagê, em azul claro."
-    },
-    {
       "ref": "BM-08",
       "nome": "Blusa forrada",
       "cat": "blusas",
@@ -463,6 +451,7 @@
     "BM-07",
     "BM-12",
     "BM-13",
-    "BM-14"
+    "BM-14",
+    "BM-06"
   ]
 }
