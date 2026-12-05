@@ -119,18 +119,6 @@
       "descricao": "Blusa sem mangas com decote degagê, em azul claro."
     },
     {
-      "ref": "BM-07",
-      "nome": "Calça de alfaiataria bege",
-      "cat": "calcas",
-      "categoria": "Calças",
-      "preco": 119.99,
-      "fotos": [
-        "calca-alfaiataria-bege.jpg"
-      ],
-      "tamanhos": [],
-      "descricao": "Calça de alfaiataria com elástico nas laterais do cós, botão, bolsos e vinco na frente. Na foto, em bege."
-    },
-    {
       "ref": "BM-08",
       "nome": "Blusa forrada",
       "cat": "blusas",
@@ -507,5 +495,8 @@
       ],
       "descricao": "Aquele vestido que une o clássico ao moderno na medida certa! ✨ Em tom neutro super versátil e textura rústica sofisticada, ele conta com recortes estratégicos em vivo preto que alongam e valorizam a silhueta, além do decote quadrado que é pura elegância. Do almoço especial às festas de fim de ano, é a peça única que resolve o look sem esforço. 🖤🥂"
     }
+  ],
+  "refs_excluidas": [
+    "BM-07"
   ]
 }
