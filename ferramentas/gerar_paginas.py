@@ -553,8 +553,9 @@ pagina('404.html', 'Página não encontrada', 'Página não encontrada.', '', ''
 ''', indexar=False, raiz='/')
 
 # ---------------------------------------------------------------- destaques na página inicial
-destaques = [p for p in produtos if p.get('destaque')][:4]
-assert destaques, 'marque produtos com "destaque": true em dados/produtos.json'
+# os marcados com "destaque": true; se a cliente excluir algum pelo painel, os primeiros produtos completam os 4
+destaques = ([p for p in produtos if p.get('destaque')] + [p for p in produtos if not p.get('destaque')])[:4]
+assert destaques, 'dados/produtos.json sem produtos'
 secao_destaques = f'''<section class="destaques secao secao--branca" id="destaques" aria-labelledby="destaques-titulo">
   <div class="container">
     <div class="secao__cabeca secao__cabeca--linha">
