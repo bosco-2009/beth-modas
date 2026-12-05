@@ -86,8 +86,7 @@
       "categoria": "Combos",
       "preco": 89,
       "fotos": [
-        "trio-kimono-amarelo.jpg",
-        "trio-kimono-verde.jpg"
+        "trio-kimono-amarelo.jpg"
       ],
       "cores": [
         {
@@ -95,8 +94,7 @@
           "foto": 0
         },
         {
-          "nome": "Verde",
-          "foto": 1
+          "nome": "Verde"
         }
       ],
       "tamanhos": [],
