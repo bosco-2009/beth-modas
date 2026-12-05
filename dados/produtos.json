@@ -140,18 +140,6 @@
       }
     },
     {
-      "ref": "BM-11",
-      "nome": "Hidratante para bolsas",
-      "cat": "cuidados",
-      "categoria": "Cuidados",
-      "preco": 20,
-      "fotos": [
-        "hidratante-bolsas.jpg"
-      ],
-      "tamanhos": [],
-      "descricao": "Hidratante para bolsas, em bisnaga com tampa rosa, azul ou branca."
-    },
-    {
       "ref": "BM-15",
       "nome": "Vestido bordado com bojo",
       "cat": "vestidos",
@@ -452,6 +440,7 @@
     "BM-12",
     "BM-13",
     "BM-14",
-    "BM-06"
+    "BM-06",
+    "BM-11"
   ]
 }
