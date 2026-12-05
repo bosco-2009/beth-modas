@@ -123,7 +123,7 @@
       "nome": "Blusa forrada",
       "cat": "blusas",
       "categoria": "Blusas",
-      "preco": 37,
+      "preco": 25,
       "fotos": [
         "blusa-forrada-azul.jpg",
         "blusa-forrada-bege.jpg",
@@ -147,7 +147,7 @@
         "M",
         "G"
       ],
-      "descricao": "Blusa forrada sem mangas, com decote V. Cores: azul, bege e vermelha. Tamanhos M e G.",
+      "descricao": "Blusa forrada sem mangas, com decote V. Cores: Branca/Bege Vermelha.",
       "antigas": {
         "BM-09": "Bege",
         "BM-10": "Vermelha"
