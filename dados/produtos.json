@@ -166,18 +166,6 @@
       "descricao": "Hidratante para bolsas, em bisnaga com tampa rosa, azul ou branca."
     },
     {
-      "ref": "BM-14",
-      "nome": "Batom da vovó",
-      "cat": "beleza",
-      "categoria": "Beleza",
-      "preco": 5,
-      "fotos": [
-        "batom-da-vovo.jpg"
-      ],
-      "tamanhos": [],
-      "descricao": "Batom da vovó com embalagem decorada em dourado. Na foto: roxo, verde, vermelho, azul e rosa."
-    },
-    {
       "ref": "BM-15",
       "nome": "Vestido bordado com bojo",
       "cat": "vestidos",
@@ -472,6 +460,7 @@
   "refs_excluidas": [
     "BM-07",
     "BM-12",
-    "BM-13"
+    "BM-13",
+    "BM-14"
   ]
 }
