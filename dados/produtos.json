@@ -109,24 +109,20 @@
       "nome": "Blusa forrada",
       "cat": "blusas",
       "categoria": "Blusas",
-      "preco": 25,
+      "preco": 30,
       "fotos": [
-        "blusa-forrada-azul.jpg",
-        "blusa-forrada-bege.jpg",
         "blusa-forrada-vermelha.jpg"
       ],
       "cores": [
         {
-          "nome": "Branca",
-          "foto": 0
+          "nome": "Branca"
         },
         {
-          "nome": "Bege",
-          "foto": 1
+          "nome": "Bege"
         },
         {
           "nome": "Vermelha",
-          "foto": 2
+          "foto": 0
         }
       ],
       "tamanhos": [
